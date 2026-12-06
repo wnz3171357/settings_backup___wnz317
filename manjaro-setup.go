@@ -79,124 +79,6 @@ func downloadToFile(url, path string) error {
 	return nil
 }
 
-func parseProfilesINI(path string) ([]string, error) {
-	file, err := os.Open(path)
-	if err != nil {
-		return nil, err
-	}
-	defer file.Close()
-
-	baseDir := filepath.Dir(path)
-
-	var profiles []string
-	var current map[string]string
-
-	scanner := bufio.NewScanner(file)
-
-	saveProfile := func() {
-		if current == nil {
-			return
-		}
-
-		if !strings.HasPrefix(current["section"], "Profile") {
-			return
-		}
-
-		profilePath := current["Path"]
-		if profilePath == "" {
-			return
-		}
-
-		if current["IsRelative"] == "1" {
-			profilePath = filepath.Join(baseDir, profilePath)
-		}
-
-		abs, err := filepath.Abs(profilePath)
-		if err == nil {
-			profiles = append(profiles, abs)
-		}
-	}
-
-	for scanner.Scan() {
-		line := strings.TrimSpace(scanner.Text())
-
-		if line == "" || strings.HasPrefix(line, ";") || strings.HasPrefix(line, "#") {
-			continue
-		}
-
-		if strings.HasPrefix(line, "[") && strings.HasSuffix(line, "]") {
-			saveProfile()
-			current = make(map[string]string)
-			current["section"] = strings.Trim(line, "[]")
-			continue
-		}
-
-		if current != nil {
-			key, value, found := strings.Cut(line, "=")
-			if found {
-				current[strings.TrimSpace(key)] = strings.TrimSpace(value)
-			}
-		}
-	}
-
-	saveProfile()
-
-	return profiles, scanner.Err()
-}
-
-func findFirefoxProfiles(home string) ([]string, error) {
-	var profiles []string
-
-	root := filepath.Join(home, ".config", "mozilla", "firefox")
-
-	if _, err := os.Stat(root); err != nil {
-		if os.IsNotExist(err) {
-			return profiles, nil
-		}
-		return nil, err
-	}
-
-	seen := make(map[string]bool)
-
-	err := filepath.WalkDir(root, func(path string, entry os.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-
-		if entry.IsDir() {
-			if path != root && entry.Name() == "cache" {
-				return filepath.SkipDir
-			}
-			return nil
-		}
-
-		if entry.Name() != "profiles.ini" {
-			return nil
-		}
-
-		found, err := parseProfilesINI(path)
-		if err != nil {
-			fmt.Printf("[WARN] Cannot read %s: %v\n", path, err)
-			return nil
-		}
-
-		for _, profile := range found {
-			if !seen[profile] {
-				seen[profile] = true
-				profiles = append(profiles, profile)
-			}
-		}
-
-		return nil
-	})
-
-	if err != nil {
-		return profiles, err
-	}
-
-	return profiles, nil
-}
-
 func installFonts(zipData []byte, fontDir string) error {
 	reader, err := zip.NewReader(bytes.NewReader(zipData), int64(len(zipData)))
 	if err != nil {
@@ -289,34 +171,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	log("Searching for Firefox profiles...")
-
-	profiles, err := findFirefoxProfiles(home)
-	if err != nil {
-		fmt.Println("[ERROR]", err)
-		os.Exit(1)
-	}
-
-	if len(profiles) == 0 {
-		fmt.Println("[WARN] No Firefox profiles.ini found.")
-	} else {
-		fmt.Printf("[INFO] Found %d Firefox profiles.\n", len(profiles))
-
-		for _, profile := range profiles {
-			if _, err := os.Stat(profile); err != nil {
-				fmt.Printf("[WARN] Profile does not exist: %s\n", profile)
-				continue
-			}
-
-			log("Installing user.js into " + profile)
-
-			if err := downloadToFile(userJSURL,
-				filepath.Join(profile, "user.js")); err != nil {
-				fmt.Printf("[ERROR] %s: %v\n", profile, err)
-			}
-		}
-	}
-
 	log("Installing fastfetch...")
 
 	if err := runCommand("sudo", "pacman", "-S", "--needed", "fastfetch"); err != nil {
@@ -333,9 +187,20 @@ func main() {
 		os.Exit(1)
 	}
 
+	downloadDir := filepath.Join(home, "Downloads")
+
+	log("Downloading user.js...")
+
+	userJSPath := filepath.Join(downloadDir, "user.js")
+
+	if err := downloadToFile(userJSURL, userJSPath); err != nil {
+		fmt.Println("[ERROR]", err)
+		os.Exit(1)
+	}
+
 	log("Downloading uBlock Origin backup...")
 
-	uBlockPath := filepath.Join(home, "Downloads", "my-ublock-backup_2026-11-28_04.20.32.txt")
+	uBlockPath := filepath.Join(downloadDir, "my-ublock-backup_2026-11-28_04.20.32.txt")
 
 	if err := downloadToFile(uBlockURL, uBlockPath); err != nil {
 		fmt.Println("[ERROR]", err)
