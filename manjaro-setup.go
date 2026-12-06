@@ -16,17 +16,12 @@ import (
 
 const (
 	userJSURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/user.js"
-
 	configURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/config.jsonc"
-
 	uBlockURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/my-ublock-backup_2026-11-28_04.20.32.txt"
-
-	fontURL = "https://github.com/subframe7536/maple-font/releases/download/v8.0-beta.4/MapleMonoNLNR-NF-TC-unhinted.zip"
+	fontURL   = "https://github.com/subframe7536/maple-font/releases/download/v8.0-beta.4/MapleMonoNLNR-NF-TC-unhinted.zip"
 )
 
-var client = &http.Client{
-	Timeout: 5 * time.Minute,
-}
+var client = &http.Client{Timeout: 5 * time.Minute}
 
 func log(message string) {
 	fmt.Println("\n[INFO] " + message)
@@ -65,7 +60,6 @@ func downloadToFile(url, path string) error {
 	}
 
 	tmp := path + ".tmp"
-
 	if err := os.WriteFile(tmp, data, 0644); err != nil {
 		return err
 	}
@@ -96,7 +90,6 @@ func installFonts(zipData []byte, fontDir string) error {
 		}
 
 		name := filepath.Base(file.Name)
-
 		if name == "." || name == string(filepath.Separator) {
 			continue
 		}
@@ -107,7 +100,6 @@ func installFonts(zipData []byte, fontDir string) error {
 		}
 
 		dstPath := filepath.Join(fontDir, name)
-
 		dst, err := os.Create(dstPath)
 		if err != nil {
 			src.Close()
@@ -137,7 +129,6 @@ func installFonts(zipData []byte, fontDir string) error {
 	}
 
 	fmt.Printf("[INFO] Installed %d TTF files.\n", count)
-
 	return nil
 }
 
@@ -149,8 +140,8 @@ func main() {
 	}
 
 	log("Installing pacman packages...")
-
 	if err := runCommand("sudo", "pacman", "-S", "--needed",
+		"base-devel",
 		"yay",
 		"tela-circle-icon-theme-manjaro",
 		"tela-circle-icon-theme-standard",
@@ -160,7 +151,6 @@ func main() {
 	}
 
 	log("Installing AUR packages...")
-
 	if err := runCommand("yay", "-S", "--needed",
 		"brave-nightly-bin",
 		"firefox-nightly-bin",
@@ -171,16 +161,13 @@ func main() {
 	}
 
 	log("Installing fastfetch...")
-
 	if err := runCommand("sudo", "pacman", "-S", "--needed", "fastfetch"); err != nil {
 		fmt.Println("[ERROR]", err)
 		os.Exit(1)
 	}
 
 	log("Installing fastfetch configuration...")
-
 	configPath := filepath.Join(home, ".config", "fastfetch", "config.jsonc")
-
 	if err := downloadToFile(configURL, configPath); err != nil {
 		fmt.Println("[ERROR]", err)
 		os.Exit(1)
@@ -189,25 +176,20 @@ func main() {
 	downloadDir := filepath.Join(home, "Downloads")
 
 	log("Downloading user.js...")
-
 	userJSPath := filepath.Join(downloadDir, "user.js")
-
 	if err := downloadToFile(userJSURL, userJSPath); err != nil {
 		fmt.Println("[ERROR]", err)
 		os.Exit(1)
 	}
 
 	log("Downloading uBlock Origin backup...")
-
 	uBlockPath := filepath.Join(downloadDir, "my-ublock-backup_2026-11-28_04.20.32.txt")
-
 	if err := downloadToFile(uBlockURL, uBlockPath); err != nil {
 		fmt.Println("[ERROR]", err)
 		os.Exit(1)
 	}
 
 	log("Downloading Maple Mono font archive...")
-
 	fontData, err := download(fontURL)
 	if err != nil {
 		fmt.Println("[ERROR]", err)
@@ -215,16 +197,13 @@ func main() {
 	}
 
 	fontDir := filepath.Join(home, ".local", "share", "fonts")
-
 	log("Installing Maple Mono fonts...")
-
 	if err := installFonts(fontData, fontDir); err != nil {
 		fmt.Println("[ERROR]", err)
 		os.Exit(1)
 	}
 
 	log("Updating font cache...")
-
 	if err := runCommand("fc-cache", "-f"); err != nil {
 		fmt.Println("[WARN] Could not update font cache:", err)
 	}
