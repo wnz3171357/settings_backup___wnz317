@@ -16,9 +16,11 @@ import (
 )
 
 const (
-	userJSURL = "https://raw.githubusercontent.com/wnz3171357/settings_backup___wnz317/refs/heads/main/user.js"
+	userJSURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/user.js"
 
-	configURL = "https://raw.githubusercontent.com/wnz3171357/settings_backup___wnz317/refs/heads/main/config.jsonc"
+	configURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/config.jsonc"
+
+	uBlockURL = "https://cdn.statically.io/gh/wnz3171357/settings_backup___wnz317@main/my-ublock-backup_2026-11-28_04.20.32.txt"
 
 	fontURL = "https://github.com/subframe7536/maple-font/releases/download/v8.0-beta.4/MapleMonoNLNR-NF-TC-unhinted.zip"
 )
@@ -39,7 +41,6 @@ func runCommand(name string, args ...string) error {
 	return cmd.Run()
 }
 
-// Download a file using HTTP.
 func download(url string) ([]byte, error) {
 	resp, err := client.Get(url)
 	if err != nil {
@@ -54,7 +55,6 @@ func download(url string) ([]byte, error) {
 	return io.ReadAll(resp.Body)
 }
 
-// Download a file and save it, replacing any existing file.
 func downloadToFile(url, path string) error {
 	data, err := download(url)
 	if err != nil {
@@ -79,7 +79,6 @@ func downloadToFile(url, path string) error {
 	return nil
 }
 
-// Parse Firefox profiles.ini files.
 func parseProfilesINI(path string) ([]string, error) {
 	file, err := os.Open(path)
 	if err != nil {
@@ -145,7 +144,6 @@ func parseProfilesINI(path string) ([]string, error) {
 	return profiles, scanner.Err()
 }
 
-// Find all Firefox profiles.ini files (excluding .mozilla and Flatpak).
 func findFirefoxProfiles(home string) ([]string, error) {
 	var profiles []string
 
@@ -199,7 +197,6 @@ func findFirefoxProfiles(home string) ([]string, error) {
 	return profiles, nil
 }
 
-// Extract all TTF files from ZIP into the font directory.
 func installFonts(zipData []byte, fontDir string) error {
 	reader, err := zip.NewReader(bytes.NewReader(zipData), int64(len(zipData)))
 	if err != nil {
@@ -217,7 +214,6 @@ func installFonts(zipData []byte, fontDir string) error {
 			continue
 		}
 
-		// Ignore paths and retain only the filename.
 		name := filepath.Base(file.Name)
 
 		if name == "." || name == string(filepath.Separator) {
@@ -271,7 +267,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 1. Install system packages.
 	log("Installing pacman packages...")
 
 	if err := runCommand("sudo", "pacman", "-S", "--needed",
@@ -283,7 +278,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 2. Install AUR packages.
 	log("Installing AUR packages...")
 
 	if err := runCommand("yay", "-S", "--needed",
@@ -295,7 +289,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 3. Find all Firefox profiles.
 	log("Searching for Firefox profiles...")
 
 	profiles, err := findFirefoxProfiles(home)
@@ -324,7 +317,6 @@ func main() {
 		}
 	}
 
-	// 4. Install fastfetch.
 	log("Installing fastfetch...")
 
 	if err := runCommand("sudo", "pacman", "-S", "--needed", "fastfetch"); err != nil {
@@ -332,7 +324,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 5. Download fastfetch configuration.
 	log("Installing fastfetch configuration...")
 
 	configPath := filepath.Join(home, ".config", "fastfetch", "config.jsonc")
@@ -342,7 +333,15 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 6. Download Maple Mono font archive.
+	log("Downloading uBlock Origin backup...")
+
+	uBlockPath := filepath.Join(home, "Downloads", "my-ublock-backup_2026-11-28_04.20.32.txt")
+
+	if err := downloadToFile(uBlockURL, uBlockPath); err != nil {
+		fmt.Println("[ERROR]", err)
+		os.Exit(1)
+	}
+
 	log("Downloading Maple Mono font archive...")
 
 	fontData, err := download(fontURL)
@@ -351,7 +350,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 7. Install TTF files.
 	fontDir := filepath.Join(home, ".local", "share", "fonts")
 
 	log("Installing Maple Mono fonts...")
@@ -361,7 +359,6 @@ func main() {
 		os.Exit(1)
 	}
 
-	// 8. Update font cache.
 	log("Updating font cache...")
 
 	if err := runCommand("fc-cache", "-f"); err != nil {
