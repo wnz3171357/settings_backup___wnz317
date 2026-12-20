@@ -229,7 +229,7 @@ user_pref("browser.search.suggest.enabled", true);
 // PREF: set DoH provider
 user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");
 // PREF: enforce DNS-over-HTTPS (DoH)
-user_pref("network.trr.mode", 2);
+user_pref("network.trr.mode", 3);
 
 /****************************************************************************
  * END: BETTERFOX                                                           *
