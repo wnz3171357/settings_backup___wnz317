@@ -99,12 +99,6 @@ user_pref("browser.search.update", false);
 user_pref("permissions.manager.defaultsUrl", "");
 user_pref("extensions.getAddons.cache.enabled", false);
 
-/** EXPERIMENTS ***/
-user_pref("app.shield.optoutstudies.enabled", false);
-user_pref("app.normandy.enabled", false);
-user_pref("app.normandy.api_url", "");
-user_pref("nimbus.rollouts.enabled", false);
-
 /****************************************************************************
  * SECTION: PESKYFOX                                                        *
 ****************************************************************************/
