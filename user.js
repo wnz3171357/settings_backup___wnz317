@@ -1,6 +1,7 @@
 /****************************************************************************
  * SECTION: FASTFOX                                                         *
 ****************************************************************************/
+
 /** GENERAL ***/
 user_pref("gfx.content.skia-font-cache-size", 20);
 user_pref("content.notify.interval", 100000);
@@ -102,6 +103,7 @@ user_pref("extensions.getAddons.cache.enabled", false);
 /****************************************************************************
  * SECTION: PESKYFOX                                                        *
 ****************************************************************************/
+
 /** MOZILLA UI ***/
 user_pref("browser.discovery.enabled", false);
 user_pref("browser.shell.checkDefaultBrowser", false);
@@ -154,8 +156,7 @@ user_pref("findbar.highlightAll", true);
 /****************************************************************************
  * SECTION: SMOOTHFOX                                                       *
 ****************************************************************************/
-// visit https://github.com/yokoffing/Betterfox/blob/main/Smoothfox.js
-// Enter your scrolling overrides below this line:
+
 user_pref("general.smoothScroll.msdPhysics.enabled", true);
 user_pref("general.smoothScroll.currentVelocityWeighting", "0.15");
 user_pref("general.smoothScroll.stopDecelerationWeighting", "0.6");
@@ -171,9 +172,6 @@ user_pref("mousewheel.default.delta_multiplier_y", 273);
 /****************************************************************************
  * START: MY OVERRIDES                                                      *
 ****************************************************************************/
-// visit https://github.com/yokoffing/Betterfox/wiki/Common-Overrides
-// visit https://github.com/yokoffing/Betterfox/wiki/Optional-Hardening
-// Enter your personal overrides below this line:
 
 // PREF: set DoH provider
 user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");
