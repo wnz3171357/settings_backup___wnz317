@@ -175,6 +175,7 @@ user_pref("mousewheel.default.delta_multiplier_y", 273);
 
 user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");
 user_pref("network.trr.mode", 3);
+user_pref("network.trr.custom_uri", "https://dns.adguard-dns.com/dns-query");
 user_pref("intl.locale.requested", "zh-TW");
 user_pref("browser.ipProtection.enabled", true);
 
