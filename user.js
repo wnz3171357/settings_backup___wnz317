@@ -175,8 +175,6 @@ user_pref("mousewheel.default.delta_multiplier_y", 273);
 // visit https://github.com/yokoffing/Betterfox/wiki/Optional-Hardening
 // Enter your personal overrides below this line:
 
-// PREF: restore search engine suggestions
-user_pref("browser.search.suggest.enabled", true);
 // PREF: set DoH provider
 user_pref("network.trr.uri", "https://dns.adguard-dns.com/dns-query");
 // PREF: enforce DNS-over-HTTPS (DoH)
